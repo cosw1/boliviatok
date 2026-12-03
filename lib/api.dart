@@ -35,22 +35,30 @@ class Sesion {
 class Api {
   // Devuelve null si salió bien, o el texto del error.
   static Future<String?> _enviar(String ruta, String u, String p) async {
+    final url = '$kApiBase/$ruta';
     try {
       final r = await http
           .post(
-            Uri.parse('$kApiBase/$ruta'),
+            Uri.parse(url),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({'username': u, 'password': p}),
           )
           .timeout(const Duration(seconds: 20));
-      final d = jsonDecode(r.body);
+
+      dynamic d;
+      try {
+        d = jsonDecode(r.body);
+      } catch (_) {
+        return 'Respuesta inválida (código ${r.statusCode}) de:\n$url';
+      }
+
       if (r.statusCode == 200 && d['token'] != null) {
         await Sesion.guardar(d['token'], d['username']);
         return null;
       }
-      return d['error']?.toString() ?? 'Error desconocido';
-    } catch (_) {
-      return 'Sin conexión o servidor no disponible';
+      return d['error']?.toString() ?? 'Error desconocido (${r.statusCode})';
+    } catch (e) {
+      return 'Fallo: $e\n\nURL usada:\n$url';
     }
   }
 
