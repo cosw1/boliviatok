@@ -1,3 +1,4 @@
+import 'auth_page.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,7 +18,7 @@ class BoliviaTokApp extends StatelessWidget {
       title: 'BoliviaTok',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(useMaterial3: true),
-      home: const FeedPage(),
+      home: const AuthGate(),
     );
   }
 }
